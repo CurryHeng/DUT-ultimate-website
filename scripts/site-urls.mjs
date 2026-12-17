@@ -12,14 +12,13 @@ const normalizeBaseUrl = (value, label) => {
 };
 
 export const PUBLIC_SITE_URL = normalizeBaseUrl(
-  process.env.PUBLIC_SITE_URL || "https://dutultimate.club/",
-  "长期宣传域名",
+  process.env.PUBLIC_SITE_URL || "https://curryheng.github.io/dlut-ultimate-website/",
+  "官网地址",
 );
 
 export const DEPLOYMENT_HOST_URL = normalizeBaseUrl(
-  process.env.DEPLOYMENT_HOST_URL ||
-    "https://dut-ultimate-website-black-ants-prod-d7flfzzv4b3a8f70.webapps.tcloudbase.com/",
-  "CloudBase 部署地址",
+  process.env.DEPLOYMENT_HOST_URL || PUBLIC_SITE_URL,
+  "部署地址",
 );
 
 export const ADMIN_URL = new URL("admin.html", PUBLIC_SITE_URL).href;

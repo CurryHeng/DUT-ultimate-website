@@ -1,7 +1,12 @@
 import { fileURLToPath, URL } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  resolve: {
+    alias: loadEnv(mode, process.cwd(), "VITE_").VITE_FRISBEE_API
+      ? { "./cloudbase.js": fileURLToPath(new URL("./frisbee-client.js", import.meta.url)) }
+      : {},
+  },
   server: {
     port: 5173,
   },
@@ -20,4 +25,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

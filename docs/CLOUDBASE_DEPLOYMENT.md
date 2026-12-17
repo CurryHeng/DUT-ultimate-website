@@ -1,4 +1,6 @@
-# CloudBase 上线与长期运维
+# 旧版 CloudBase 文档数据库部署
+
+当前 Fork 使用 GitHub Pages 和 [PostgreSQL 后端](FRISBEE_POSTGRES.md)。下文只适用于原文档数据库方案。
 
 本项目使用 CloudBase 上海地域。前端只持有可公开的环境 ID 和 Publishable Key；腾讯云 SecretId、SecretKey 不得写入项目或浏览器代码。
 

@@ -1,19 +1,13 @@
 # 黑蚁飞盘队网站项目进度
 
-最后更新：2026-07-27
-当前线上版本：`dut-ultimate-website-020`（部署成功）
+最后更新于 2026-12-17。
 
-## 线上环境
+## 当前部署
 
-- 长期宣传域名：<https://dutultimate.club/>（SSL 证书已签发，等待 ICP 备案后绑定）
-- SSL 证书：`ZVz4SLmB`，覆盖 `dutultimate.club` 与 `www.dutultimate.club`，当前有效期至 2026-10-24，尚未开启自动续期。
-- 当前可访问地址：<https://dut-ultimate-website-black-ants-prod-d7flfzzv4b3a8f70.webapps.tcloudbase.com/>
-- CloudBase 环境：`black-ants-prod-d7flfzzv4b3a8f70`
-- CloudBase 套餐：体验版；当前不能作为 ICP 备案云资源。
-- 应用：`dut-ultimate-website`
-- 云函数：`member-api`
-- 数据集合：`members`、`team_photos`、`team_debuts`、`member_identity_claims`
-- 管理员账号已创建；密码、UID、访问密钥等敏感信息不得写入仓库。
+- 正式源码在 CurryHeng/dlut-ultimate-website 的 main。推送到 main 后自动测试并构建，GitHub Pages 通过 GitHub Actions 发布。线上提交可在 [revision.txt](https://curryheng.github.io/dlut-ultimate-website/revision.txt) 查看。
+- 上海地域 CloudBase 共享环境中，飞盘项目单独使用 HTTP 云函数 frisbee-api、路由 /frisbee-api、表 public.frisbee_records 和私有存储桶 frisbee-media。原环境历史数据尚未迁入。
+- 线上地址和二维码统一指向 https://curryheng.github.io/dlut-ultimate-website/ 。此前分发的旧二维码不会自动更新，请重新下载。
+- 本地验证通过 11 项测试、6 个页面构建和 10 张二维码解码。发布记录见 [GitHub Actions](https://github.com/CurryHeng/dlut-ultimate-website/actions/workflows/deploy.yml)。
 
 ## 已完成功能
 
@@ -29,35 +23,9 @@
 - 招新简版、官网、后台、照片上传和首次比赛共 10 张标准码/主题二维码。
 - 官网首尾页已展示每周五固定活动、灵活约盘场地、体育打卡与赛事积分说明。
 - `/recruit.html` 为“你好，新同学”招新简版，展示协会简介与 QQ 群号 `950881587`，且无需填写个人信息；未参加线下训练的同学先加入 QQ 群和微信群，完成一次训练后再登记加入社团。
-- 招新二维码当前使用可立即访问的 CloudBase 默认地址；未来长期域名生效后仍保留该地址，确保已印刷海报可继续使用。
 
-## 必须保持的产品约束
+## 维护约定
 
-- 队徽只用于左上角品牌头像，不在其他区域重复展示。
-- 所有公开内容必须先经管理员审核。
-- 旧 CloudBase 默认域名长期保留，保证已分享或印刷的旧二维码可用。
-- 长期二维码地址统一由 `scripts/site-urls.mjs` 管理，不要在其他脚本重复硬编码。
-- 公开页面只展示昵称和允许公开的资料，不泄露真实姓名、提交者 UID 或比赛备注。
-
-## 当前待办
-
-1. 选择符合条件的腾讯云备案资源并完成 ICP 备案；可升级 CloudBase 套餐，或使用符合期限要求的轻量应用服务器/CVM。CloudBase 已明确返回“域名未备案”，备案信息同步通常还需约 2 小时。
-2. 备案同步后使用证书 `ZVz4SLmB` 绑定 CloudBase 自定义域名，配置 DNS、认证域名与 HTTPS。
-3. 为当前免费 SSL 证书配置续期提醒或自动续期。
-4. 用微信和手机相机实测所有二维码，再确认可用于印刷。
-
-## 验证与部署
-
-```powershell
-npm test
-npm run build
-npm run cloudbase:deploy:function
-npm run cloudbase:deploy:web
-npm run verify:live
-```
-
-最近验收：11 项测试通过、生产构建通过、招新简版与首尾活动信息已上线，线上页面及 10 张二维码解码通过。部署网站前会自动重新生成二维码。
-
-## 迭代记录要求
-
-每次完成重要迭代后，更新本文件的日期、线上版本、已完成功能、待办和验收结果；同步更新 `README.md` 与 `docs/CLOUDBASE_DEPLOYMENT.md` 中受影响的部署说明。
+- 新功能从 main 单独开分支。只有经过审核的成员、照片和首次比赛记录可公开。真实姓名、管理员凭证和比赛备注不得公开。
+- 修改站点地址时同步更新 scripts/site-urls.mjs、页面分享链接、工作流中的基础路径及云函数允许的来源。执行 npm run qrcodes:generate 重新生成并校验二维码。
+- 发布前运行 npm run check。发布后运行 npm run verify:live，并检查管理员登录与审核队列。后端部署说明见 [PostgreSQL 部署](docs/FRISBEE_POSTGRES.md)。

@@ -1,20 +1,19 @@
 # BLACK ANTS 飞盘队网站
 
-原生页面已接入腾讯云 CloudBase，用于公开网站托管、成员资料持久化、头像存储和管理员审核。
+[官网](https://curryheng.github.io/dlut-ultimate-website/) · [审核后台](https://curryheng.github.io/dlut-ultimate-website/admin.html) · [发布记录](https://github.com/CurryHeng/dlut-ultimate-website/actions/workflows/deploy.yml)
 
-长期宣传域名：<https://dutultimate.club/>。CloudBase 默认域名继续保留，确保已经印刷或分享的旧二维码仍可访问。
+本仓库独立维护。日常开发从 `main` 创建分支，PR 的目标选择 `CurryHeng/dlut-ultimate-website:main`。推送或合并到 `main` 后，GitHub Actions 运行测试并发布 GitHub Pages。工作流只在本仓库的 `main` 上部署。旧 `gh-pages` 分支保留为历史版本。
 
-继续迭代前请先阅读 [PROJECT_STATUS.md](PROJECT_STATUS.md)，其中记录当前线上版本、功能状态、约束和下一步工作。
+线上接口为 CloudBase HTTP 云函数 `frisbee-api`，使用 PostgreSQL 和私有存储桶。见 [后端部署](docs/FRISBEE_POSTGRES.md) 和 [项目状态](PROJECT_STATUS.md)。
 
 ## 本地运行
 
 ```bash
 npm ci
-copy .env.example .env
 npm run dev
 ```
 
-在 `.env` 中填写 CloudBase 环境 ID、Publishable Key 和管理员 UID。未配置云端时页面仍可预览，但成员提交和审核功能会保持关闭。
+开发模式默认可离线预览。需要联调时，在 `.env.development.local` 中设置 `VITE_FRISBEE_API` 为允许本地来源的测试接口。生产构建从 `.env.production` 读取公开接口地址。请勿将凭证写入任何 `VITE_*` 变量。
 
 ## 常用命令
 
@@ -22,17 +21,15 @@ npm run dev
 npm run dev          # 本地开发
 npm run check        # 单元测试 + 生产构建
 npm run qrcodes:generate
-npm run verify:live  # 校验线上页面、规则链接和二维码
+npm run verify:live  # 校验 Pages 页面、规则资料和二维码
 npm run preview      # 预览生产构建
-npm run cloudbase:login
-npm run cloudbase:deploy
 ```
 
 ## 云端数据流
 
 0. 招新二维码进入 `/recruit.html`；该页面不包含表单，不收集个人信息。未参加过线下训练的同学先加入 QQ 群和微信群，参加一次训练后再使用成员登记。
-1. 访客匿名登录后提交审核用真实姓名、公开昵称、入学年份、入社年份和压缩头像；真实姓名与昵称分别保持唯一，且二者不能相同。
-2. `member-api` 云函数校验资料，通过 `member_identity_claims` 原子占用姓名后写入 `members` 集合，状态为 `pending`。
+1. 访客提交审核用真实姓名、公开昵称、入学年份、入社年份和压缩头像。浏览器随机标识只用于关联投稿。
+2. `frisbee-api` 校验资料，通过数据库事务登记唯一的姓名、昵称和待审核记录。
 3. 单管理员在 `/admin.html` 审核。
 4. 只有 `approved` 记录会显示在公开名册，公开接口不会返回真实姓名。
 5. 数据库和云存储禁止浏览器直接读写，所有操作均经过云函数。
@@ -41,4 +38,4 @@ npm run cloudbase:deploy
 
 招新简版、官网、审核后台、照片上传页和首次比赛登记页的主题海报、标准二维码及下载入口位于 `/qrcodes.html`。
 
-完整开通、部署、备案及运维步骤见 [docs/CLOUDBASE_DEPLOYMENT.md](docs/CLOUDBASE_DEPLOYMENT.md)。
+原有文档数据库方案见 [旧版部署文档](docs/CLOUDBASE_DEPLOYMENT.md)。该文档中的整站部署命令不适用于当前 Pages 站点。
