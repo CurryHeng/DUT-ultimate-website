@@ -18,19 +18,28 @@
 
 ## 打包与部署
 
-在项目根目录使用 PowerShell 运行下列命令。打包脚本会把云函数代码和 Node SDK 4 依赖放到独立的 `.cloudbase` 子目录中。部署命令使用已登录的 CloudBase CLI 3.10.1。
+首次创建函数时，在项目根目录运行 `npm ci` 并登录 CloudBase。使用 PowerShell 运行下列命令。打包脚本从 `scripts/frisbee/package-lock.json` 安装 Node SDK 4 依赖，构建目录位于 `.cloudbase`。
 
 ```powershell
+$cli = (Resolve-Path node_modules/.bin/tcb.cmd).Path
 $release = ./scripts/prepare-frisbee.ps1 | Select-Object -Last 1
 Push-Location $release
 try {
-    tcb fn deploy frisbee-api --httpFn -e $env:VITE_CLOUDBASE_ENV_ID
+    & $cli fn deploy frisbee-api --httpFn -e $env:VITE_CLOUDBASE_ENV_ID
 } finally {
     Pop-Location
 }
 ```
 
 在 HTTP 网关为该函数添加独立路由 `/frisbee-api`，保留其他应用的路由与权限。允许访问的浏览器来源需要与 `FRISBEE_ORIGIN` 一致。函数自行验证管理员会话，并处理跨域预检。
+
+## 日常更新
+
+本仓库的 [发布工作流](../.github/workflows/deploy.yml) 在推送至 `main` 后测试并打包，比较线上版本与当前版本的函数源码、依赖及打包脚本。只有这些文件变更或手动运行工作流时才尝试更新 `frisbee-api`。更新使用 `fn code update`，保留函数环境变量、路由及数据库。数据库迁移和服务端密钥轮换需单独处理。
+
+GitHub 的 `cloudbase-production` 部署环境仅允许 `main`。工作流只在更新函数的步骤读取该环境的 `CLOUDBASE_API_KEY`。该密钥能访问整个共享环境，请留意对工作流、依赖和部署脚本的修改。没有配置密钥时，工作流保留云端函数，继续发布前端。配置密钥后，在 Actions 中选择 **Deploy website → Run workflow → main**，即可同步当前函数。
+
+也可以在本机登录 CloudBase，进入上述打包目录后执行 `& $cli fn code update frisbee-api -e $env:VITE_CLOUDBASE_ENV_ID`。发布后从仓库根目录运行 `node --env-file=.env.production scripts/check-frisbee-api.mjs`，检查公开列表和审核权限。
 
 ## 验收
 

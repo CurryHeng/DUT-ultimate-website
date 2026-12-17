@@ -1,0 +1,9 @@
+{
+  "name": "frisbee-api",
+  "version": "1.0.0",
+  "type": "commonjs",
+  "private": true,
+  "dependencies": {
+    "@cloudbase/node-sdk": "4.2.3"
+  }
+}

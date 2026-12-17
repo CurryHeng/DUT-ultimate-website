@@ -4,7 +4,7 @@
 
 本仓库独立维护。日常开发从 `main` 创建分支，PR 的目标选择 `CurryHeng/dlut-ultimate-website:main`。推送或合并到 `main` 后，GitHub Actions 运行测试并发布 GitHub Pages。工作流只在本仓库的 `main` 上部署。旧 `gh-pages` 分支保留为历史版本。
 
-线上接口为 CloudBase HTTP 云函数 `frisbee-api`，使用 PostgreSQL 和私有存储桶。见 [后端部署](docs/FRISBEE_POSTGRES.md) 和 [项目状态](PROJECT_STATUS.md)。
+线上接口为 CloudBase HTTP 云函数 `frisbee-api`，使用 PostgreSQL 和私有存储桶。工作流会检查云函数包，配置部署环境密钥后还会自动更新有改动的函数代码。见 [后端部署](docs/FRISBEE_POSTGRES.md) 和 [项目状态](PROJECT_STATUS.md)。
 
 ## 本地运行
 

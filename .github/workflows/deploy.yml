@@ -15,17 +15,28 @@ concurrency:
 jobs:
   build:
     if: github.repository == 'CurryHeng/dlut-ultimate-website' && github.ref == 'refs/heads/main'
+    environment: cloudbase-production
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - run: npm ci --no-audit --no-fund
       - run: npm test
+      - name: Package and check the CloudBase HTTP function
+        id: package
+        shell: pwsh
+        run: |
+          $release = ./scripts/prepare-frisbee.ps1 | Select-Object -Last 1
+          if (!(Test-Path "$release/cloudfunctions/frisbee-api/scf_bootstrap")) {
+            throw 'Missing HTTP function entrypoint'
+          }
+          "release=$release" >> $env:GITHUB_OUTPUT
       - run: npm run build -- --base=/dlut-ultimate-website/
       - name: Check the Pages artifact
         run: |
@@ -36,6 +47,33 @@ jobs:
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
+      - name: Check for changes to the backend
+        id: changes
+        run: |
+          # Compare with the published release, including changes from queued or failed runs.
+          live=$(curl -fsSL --retry 2 --max-time 15 "https://curryheng.github.io/dlut-ultimate-website/revision.txt?run=$GITHUB_RUN_ID" || true)
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || ! [[ "$live" =~ ^[0-9a-f]{40}$ ]] ||
+            ! git diff --quiet "$live" HEAD -- cloudfunctions/member-api scripts/frisbee scripts/prepare-frisbee.ps1; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Update frisbee-api code only
+        id: backend
+        if: steps.changes.outputs.backend == 'true'
+        working-directory: ${{ steps.package.outputs.release }}
+        env:
+          CLOUDBASE_API_KEY: ${{ secrets.CLOUDBASE_API_KEY }}
+          CLOUDBASE_ENV_ID: basketball-d2gqfnno6445cd25f
+        run: |
+          if [ -z "$CLOUDBASE_API_KEY" ]; then
+            echo "::notice::CloudBase credential not configured. Existing backend retained."
+            exit 0
+          fi
+          export VITE_CLOUDBASE_ENV_ID="$CLOUDBASE_ENV_ID"
+          "$GITHUB_WORKSPACE/node_modules/.bin/tcb" fn code update frisbee-api -e "$CLOUDBASE_ENV_ID" --yes --json
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+      - name: Verify the deployed API
+        if: steps.changes.outputs.backend == 'true' && steps.backend.outputs.updated == 'true'
+        run: node --env-file=.env.production scripts/check-frisbee-api.mjs
 
   pages:
     needs: build
