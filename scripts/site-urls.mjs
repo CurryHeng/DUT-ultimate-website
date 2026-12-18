@@ -12,7 +12,7 @@ const normalizeBaseUrl = (value, label) => {
 };
 
 export const PUBLIC_SITE_URL = normalizeBaseUrl(
-  process.env.PUBLIC_SITE_URL || "https://curryheng.github.io/dlut-ultimate-website/",
+  process.env.PUBLIC_SITE_URL || "https://curryheng.github.io/DUT-ultimate-website/",
   "官网地址",
 );
 

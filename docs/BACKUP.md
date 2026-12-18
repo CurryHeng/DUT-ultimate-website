@@ -6,12 +6,12 @@
 
 - 成员公开字段包括昵称、入学和入社年份、分组、入队年份及头像。图库包括照片、说明、日期及署名。图片转为 WebP 并去掉原始元数据。请审核照片画面和文字中是否有不宜公开的信息。
 - GitHub 不接收本地私有备份、临时下载地址、管理员会话或恢复密钥。撤下记录后，下一次成功同步会更新当前版本。曾发布的内容可能保留在 Git 历史和他人下载的副本中。
-- 重要活动结束或紧急撤下资料后，点击审核后台的 GitHub 链接，选择 **Run workflow** 和 `main`。检查 [运行记录](https://github.com/CurryHeng/dlut-ultimate-website/actions/workflows/deploy.yml) 中的 sync、build 和 pages。后台显示的是上次内容发生变化的时间。GitHub 同步只更新公开副本，如需立即保存私有记录和原图，请另行触发电脑备份。手动执行不影响每周计划。
+- 重要活动结束或紧急撤下资料后，点击审核后台的 GitHub 链接，选择 **Run workflow** 和 `main`。检查 [运行记录](https://github.com/CurryHeng/DUT-ultimate-website/actions/workflows/deploy.yml) 中的 sync、build 和 pages。后台显示的是上次内容发生变化的时间。GitHub 同步只更新公开副本，如需立即保存私有记录和原图，请另行触发电脑备份。手动执行不影响每周计划。
 - [GitHub 定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)可能延迟。公开仓库连续 60 天没有活动时可能自动停用，届时到 Actions 重新启用工作流。
 
 ## 停用 CloudBase 前
 
-1. 处理剩余审核，运行一次工作流并对照后台人数、照片数及 [公开副本](https://github.com/CurryHeng/dlut-ultimate-website/tree/public-data/archive)。确认电脑备份成功。两次备份之间被撤销或删除的信息可能没有留档。
+1. 处理剩余审核，运行一次工作流并对照后台人数、照片数及 [公开副本](https://github.com/CurryHeng/DUT-ultimate-website/tree/public-data/archive)。确认电脑备份成功。两次备份之间被撤销或删除的信息可能没有留档。
 2. 在 GitHub 仓库 Settings → Secrets and variables → Actions → Variables 新建仓库变量 `STATIC_ONLY`，值为 `true`。再运行一次工作流。纯静态版只展示公开副本，暂停在线登记、上传及管理。恢复后端后删除该变量并重新发布。
 3. 未切换时，公开列表请求报错或超时也会读取 Pages 副本。若云端正常返回空列表，会按已撤下全部内容处理。到期前请主动切换，防止云端数据清空后同步出空列表。
 4. 如不再使用云端，在 Windows 任务计划程序中禁用 `DlutUltimate-Backup`。已有本地快照会保留。

@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   sync:
-    if: github.repository == 'CurryHeng/dlut-ultimate-website' && github.ref == 'refs/heads/main' && github.event_name != 'push' && vars.STATIC_ONLY != 'true'
+    if: github.repository == 'CurryHeng/DUT-ultimate-website' && github.ref == 'refs/heads/main' && github.event_name != 'push' && vars.STATIC_ONLY != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -45,13 +45,13 @@ jobs:
             git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Sync approved roster and gallery'
             git push origin HEAD:public-data
           fi
-          live=$(curl -fsSL --retry 2 --max-time 15 "https://curryheng.github.io/dlut-ultimate-website/archive/revision.txt?run=$GITHUB_RUN_ID" || true)
+          live=$(curl -fsSL --retry 2 --max-time 15 "https://curryheng.github.io/DUT-ultimate-website/archive/revision.txt?run=$GITHUB_RUN_ID" || true)
           if [ "$live" != "$(git rev-parse HEAD)" ]; then echo "publish=true" >> "$GITHUB_OUTPUT"; fi
 
   build:
     needs: sync
     if: >-
-      !cancelled() && github.repository == 'CurryHeng/dlut-ultimate-website' &&
+      !cancelled() && github.repository == 'CurryHeng/DUT-ultimate-website' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'schedule' || needs.sync.outputs.publish == 'true')
     environment: cloudbase-production
@@ -85,13 +85,13 @@ jobs:
             throw 'Missing HTTP function entrypoint'
           }
           "release=$release" >> $env:GITHUB_OUTPUT
-      - run: npm run build -- --base=/dlut-ultimate-website/
+      - run: npm run build -- --base=/DUT-ultimate-website/
         env:
           VITE_STATIC_ONLY: ${{ vars.STATIC_ONLY }}
       - name: Check the Pages artifact
         run: |
           for page in index admin photos debut recruit qrcodes; do test -s "dist/$page.html"; done
-          grep -qF '/dlut-ultimate-website/assets/' dist/index.html
+          grep -qF '/DUT-ultimate-website/assets/' dist/index.html
           test -s dist/archive/snapshot.json
           if [ "${{ vars.STATIC_ONLY == 'true' }}" != "true" ]; then grep -qF '/frisbee-api' dist/assets/*.js; fi
           echo "$GITHUB_SHA" > dist/revision.txt
@@ -102,7 +102,7 @@ jobs:
         id: changes
         run: |
           # Compare with the published release, including changes from queued or failed runs.
-          live=$(curl -fsSL --retry 2 --max-time 15 "https://curryheng.github.io/dlut-ultimate-website/revision.txt?run=$GITHUB_RUN_ID" || true)
+          live=$(curl -fsSL --retry 2 --max-time 15 "https://curryheng.github.io/DUT-ultimate-website/revision.txt?run=$GITHUB_RUN_ID" || true)
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || ! [[ "$live" =~ ^[0-9a-f]{40}$ ]] ||
             ! git diff --quiet "$live" HEAD -- cloudfunctions/member-api scripts/frisbee scripts/prepare-frisbee.ps1; then
             echo "backend=true" >> "$GITHUB_OUTPUT"
