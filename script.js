@@ -377,9 +377,9 @@ import { glossaryCategories, glossaryEntries } from "./glossary-data.js";
         const response = await fetch(photo.image);
         if (!response.ok) throw new Error("network");
         const blob = await response.blob();
-        const extension = photo.image.startsWith("data:image/png")
+        const extension = blob.type === "image/png"
           ? "png"
-          : photo.image.startsWith("data:image/webp")
+          : blob.type === "image/webp"
             ? "webp"
             : "jpg";
         const url = URL.createObjectURL(blob);
@@ -447,21 +447,34 @@ import { glossaryCategories, glossaryEntries } from "./glossary-data.js";
     }
   };
 
+  let archive;
+  async function publicList(action, key, imageField, container) {
+    if (isCloudConfigured) {
+      try {
+        await ensureAnonymousSession();
+        const rows = await callMemberApi(action);
+        if (Array.isArray(rows) && rows.every(row => row[imageField])) return rows;
+      } catch {
+        // Connection failures and unavailable media signatures use the same local copy.
+      }
+    }
+    archive ??= fetch("./archive/snapshot.json", { cache: "no-cache" }).then(response => {
+      if (!response.ok) throw new Error("静态副本尚不可用。");
+      return response.json();
+    });
+    const snapshot = await archive;
+    const notice = container.previousElementSibling.querySelector("p");
+    notice.className = "archive-notice";
+    notice.textContent = "静态副本 · " + new Date(snapshot.updatedAt).toLocaleDateString("zh-CN");
+    return snapshot[key];
+  }
+
   const loadPhotos = async () => {
     photoGallery.setAttribute("aria-busy", "true");
-    renderGalleryMessage("正在连接云端图库…");
-
-    if (!isCloudConfigured) {
-      galleryPhotos = [];
-      galleryPhotoCount.textContent = "00";
-      renderGalleryMessage("云端图库尚未配置，完成部署后照片会在这里展示。");
-      photoGallery.setAttribute("aria-busy", "false");
-      return;
-    }
+    renderGalleryMessage("正在加载图库…");
 
     try {
-      await ensureAnonymousSession();
-      const result = await callMemberApi("listPhotos");
+      const result = await publicList("listPhotos", "photos", "image", photoGallery);
       galleryPhotos = Array.isArray(result) ? result.filter((photo) => photo.image) : [];
       renderPhotos();
     } catch (error) {
@@ -641,21 +654,10 @@ import { glossaryCategories, glossaryEntries } from "./glossary-data.js";
 
   const loadMembers = async () => {
     memberList.setAttribute("aria-busy", "true");
-    renderRosterMessage("正在连接云端名册…");
-
-    if (!isCloudConfigured) {
-      members = [];
-      memberCount.textContent = "00";
-      renderRosterMessage("云端环境尚未配置，完成部署设置后名册将在这里显示。");
-      setFormStatus("云端名册尚未配置，当前无法提交资料。", "error");
-      setSubmitState(false);
-      memberList.setAttribute("aria-busy", "false");
-      return;
-    }
+    renderRosterMessage("正在加载名册…");
 
     try {
-      await ensureAnonymousSession();
-      const result = await callMemberApi("listMembers");
+      const result = await publicList("listMembers", "members", "photo", memberList);
       members = Array.isArray(result) ? result : [];
       renderMembers();
     } catch (error) {
@@ -865,7 +867,7 @@ import { glossaryCategories, glossaryEntries } from "./glossary-data.js";
   if (isCloudConfigured) {
     setFormStatus("提交后会由管理员确认，再加入公开名册。");
   } else {
-    setFormStatus("云端名册尚未配置，当前无法提交资料。", "error");
+    setFormStatus("静态展示模式下暂停提交资料。");
   }
   setSubmitState(false);
   loadMembers();

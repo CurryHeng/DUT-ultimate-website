@@ -413,7 +413,20 @@ const renderQueue = (records) => {
   reviewList.replaceChildren(...records.map(createCard));
 };
 
+async function refreshArchiveStatus() {
+  const label = document.querySelector("#archive-status");
+  try {
+    const response = await fetch("./archive/snapshot.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error();
+    const { updatedAt, members, photos } = await response.json();
+    label.textContent = `已发布副本 · ${members.length} 人 · ${photos.length} 张照片 · 内容更新于 ${new Date(updatedAt).toLocaleString("zh-CN")}`;
+  } catch {
+    label.textContent = "暂时无法读取已发布副本";
+  }
+}
+
 async function loadQueue() {
+  void refreshArchiveStatus();
   const requestId = ++queueRequest;
   reviewList.setAttribute("aria-busy", "true");
   refreshButton.disabled = true;

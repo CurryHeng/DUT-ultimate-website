@@ -199,8 +199,10 @@ const addTemporaryFileUrls = async (records, fileIdField, outputField) => {
   let fileList = [];
 
   try {
-    const result = await app.getTempFileURL({ fileList: fileIds });
-    fileList = Array.isArray(result?.fileList) ? result.fileList : [];
+    for (let offset = 0; offset < fileIds.length; offset += 50) {
+      const result = await app.getTempFileURL({ fileList: fileIds.slice(offset, offset + 50) });
+      fileList.push(...result.fileList);
+    }
   } catch (error) {
     console.error("getTempFileURL failed", {
       message: error?.message,
@@ -342,9 +344,18 @@ const getDebutById = async (debutId) => {
   return record;
 };
 
+const listApprovedRecords = async (collection) => {
+  const records = [];
+  for (;;) {
+    const { data } = await collection.where({ status: "approved" })
+      .skip(records.length).limit(100).get();
+    records.push(...data);
+    if (data.length < 100) return records;
+  }
+};
+
 const listApprovedMembers = async () => {
-  const result = await members.where({ status: "approved" }).limit(100).get();
-  const records = Array.isArray(result?.data) ? result.data : [];
+  const records = await listApprovedRecords(members);
   records.sort((a, b) => toTimestamp(b.approvedAt) - toTimestamp(a.approvedAt));
   const withUrls = await addTemporaryAvatarUrls(records);
   return withUrls.map(serializePublicMember);
@@ -650,8 +661,7 @@ const submitDebut = async (payload, identity) => {
 };
 
 const listApprovedPhotos = async () => {
-  const result = await photos.where({ status: "approved" }).limit(100).get();
-  const records = Array.isArray(result?.data) ? result.data : [];
+  const records = await listApprovedRecords(photos);
   records.sort((a, b) => {
     const dateOrder = String(b.photoDate || "").localeCompare(String(a.photoDate || ""));
     return dateOrder || toTimestamp(b.approvedAt) - toTimestamp(a.approvedAt);

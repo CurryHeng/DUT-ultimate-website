@@ -471,3 +471,16 @@ button:disabled {
     padding: 16px;
   }
 }
+.archive-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 14px 16px;
+  margin: 12px 0 20px;
+  border-radius: 12px;
+  background: #eef3ff;
+  color: #39486a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.archive-info a { color: #1f4fd1; }

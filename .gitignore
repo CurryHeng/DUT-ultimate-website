@@ -6,5 +6,8 @@ dist/
 !.env.example
 *.log
 .cloudbase/
+public/archive/
+*.dpapi
+*.aes
 .DS_Store
 Thumbs.db

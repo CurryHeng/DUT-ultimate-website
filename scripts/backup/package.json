@@ -1,0 +1,10 @@
+{
+  "name": "frisbee-local-backup",
+  "version": "1.0.0",
+  "type": "commonjs",
+  "private": true,
+  "dependencies": {
+    "@cloudbase/node-sdk": "4.2.3",
+    "sharp": "0.35.3"
+  }
+}

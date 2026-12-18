@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
 
 permissions:
   contents: read
@@ -13,8 +15,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  sync:
+    if: github.repository == 'CurryHeng/dlut-ultimate-website' && github.ref == 'refs/heads/main' && github.event_name != 'push' && vars.STATIC_ONLY != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    outputs:
+      publish: ${{ steps.archive.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - run: npm ci --prefix scripts/backup --ignore-scripts --no-audit --no-fund
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: public-data
+          path: .cloudbase/public-data
+      - run: node --env-file=.env.production scripts/sync-public.mjs
+      - name: Commit only the approved public snapshot
+        id: archive
+        working-directory: .cloudbase/public-data
+        run: |
+          git add -- archive
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Sync approved roster and gallery'
+            git push origin HEAD:public-data
+          fi
+          live=$(curl -fsSL --retry 2 --max-time 15 "https://curryheng.github.io/dlut-ultimate-website/archive/revision.txt?run=$GITHUB_RUN_ID" || true)
+          if [ "$live" != "$(git rev-parse HEAD)" ]; then echo "publish=true" >> "$GITHUB_OUTPUT"; fi
+
   build:
-    if: github.repository == 'CurryHeng/dlut-ultimate-website' && github.ref == 'refs/heads/main'
+    needs: sync
+    if: >-
+      !cancelled() && github.repository == 'CurryHeng/dlut-ultimate-website' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'schedule' || needs.sync.outputs.publish == 'true')
     environment: cloudbase-production
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -28,6 +67,15 @@ jobs:
           node-version: 24
       - run: npm ci --no-audit --no-fund
       - run: npm test
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: public-data
+          path: .cloudbase/public-data
+          persist-credentials: false
+      - name: Include the latest successful public snapshot
+        run: |
+          cp -r .cloudbase/public-data/archive public/archive
+          git -C .cloudbase/public-data rev-parse HEAD > public/archive/revision.txt
       - name: Package and check the CloudBase HTTP function
         id: package
         shell: pwsh
@@ -38,11 +86,14 @@ jobs:
           }
           "release=$release" >> $env:GITHUB_OUTPUT
       - run: npm run build -- --base=/dlut-ultimate-website/
+        env:
+          VITE_STATIC_ONLY: ${{ vars.STATIC_ONLY }}
       - name: Check the Pages artifact
         run: |
           for page in index admin photos debut recruit qrcodes; do test -s "dist/$page.html"; done
           grep -qF '/dlut-ultimate-website/assets/' dist/index.html
-          grep -qF '/frisbee-api' dist/assets/*.js
+          test -s dist/archive/snapshot.json
+          if [ "${{ vars.STATIC_ONLY == 'true' }}" != "true" ]; then grep -qF '/frisbee-api' dist/assets/*.js; fi
           echo "$GITHUB_SHA" > dist/revision.txt
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
@@ -58,7 +109,7 @@ jobs:
           fi
       - name: Update frisbee-api code only
         id: backend
-        if: steps.changes.outputs.backend == 'true'
+        if: steps.changes.outputs.backend == 'true' && github.event_name != 'schedule' && vars.STATIC_ONLY != 'true'
         working-directory: ${{ steps.package.outputs.release }}
         env:
           CLOUDBASE_API_KEY: ${{ secrets.CLOUDBASE_API_KEY }}
@@ -77,6 +128,7 @@ jobs:
 
   pages:
     needs: build
+    if: "!cancelled() && needs.build.result == 'success'"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

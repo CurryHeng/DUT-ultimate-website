@@ -1,4 +1,4 @@
-const endpoint = import.meta.env.VITE_FRISBEE_API;
+const endpoint = import.meta.env.VITE_STATIC_ONLY === "true" ? "" : import.meta.env.VITE_FRISBEE_API;
 export const isCloudConfigured = Boolean(endpoint);
 const adminKey = "dlut-frisbee.admin";
 const guestKey = "dlut-frisbee.guest";
@@ -14,6 +14,7 @@ export const ensureAnonymousSession = async () => {
 };
 
 export const callMemberApi = async (action, payload = {}) => {
+  if (!endpoint) throw new Error("当前为静态展示模式。");
   const session = location.pathname.endsWith("/admin.html") ? sessionStorage.getItem(adminKey) : null;
   const visitor = await ensureAnonymousSession();
   let result;
@@ -23,7 +24,7 @@ export const callMemberApi = async (action, payload = {}) => {
       credentials: "omit",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, payload, session, visitor }),
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(["listMembers", "listPhotos"].includes(action) ? 6000 : 30000),
     });
     result = await response.json();
   } catch {
