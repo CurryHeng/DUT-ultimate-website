@@ -6,7 +6,7 @@ param(
     [string]$Snapshot
 )
 $ErrorActionPreference = 'Stop'
-$homeDir = Join-Path $env:LOCALAPPDATA 'DlutUltimate'
+$homeDir = $PSScriptRoot
 function Read-BackupSecret([string]$Name) {
     $secret = Get-Content -LiteralPath (Join-Path $homeDir "$Name.dpapi") | ConvertTo-SecureString
     [System.Net.NetworkCredential]::new('', $secret).Password

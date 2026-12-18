@@ -1,13 +1,14 @@
 # 黑蚁飞盘队网站项目进度
 
-最后更新于 2026-12-17。
+最后更新于 2026-12-18。
 
 ## 当前部署
 
 - 正式源码在 CurryHeng/dlut-ultimate-website 的 main。推送到 main 后自动测试并构建，GitHub Pages 通过 GitHub Actions 发布。线上提交可在 [revision.txt](https://curryheng.github.io/dlut-ultimate-website/revision.txt) 查看。
 - 上海地域 CloudBase 共享环境中，飞盘项目单独使用 HTTP 云函数 frisbee-api、路由 /frisbee-api、表 public.frisbee_records 和私有存储桶 frisbee-media。原环境历史数据尚未迁入。
 - 线上地址和二维码统一指向 https://curryheng.github.io/dlut-ultimate-website/ 。此前分发的旧二维码不会自动更新，请重新下载。
-- 本地验证通过 11 项测试、6 个页面构建和 10 张二维码解码。发布记录见 [GitHub Actions](https://github.com/CurryHeng/dlut-ultimate-website/actions/workflows/deploy.yml)。
+- 已启用 [公开副本与本地备份](docs/BACKUP.md)。CloudBase 请求失败时，主页从 Pages 加载最近发布的静态名册和图库。
+- 本地验证覆盖 6 个页面构建、10 张二维码解码、公开字段筛选和备份完整性。发布记录见 [GitHub Actions](https://github.com/CurryHeng/dlut-ultimate-website/actions/workflows/deploy.yml)。
 
 ## 已完成功能
 

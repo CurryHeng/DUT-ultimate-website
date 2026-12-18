@@ -1,7 +1,7 @@
 # Install from a reviewed checkout. Scheduled jobs never execute scripts in the Git working tree.
 $ErrorActionPreference = 'Stop'
 $homeDir = Join-Path $env:LOCALAPPDATA 'DlutUltimate'
-$tool = Join-Path $homeDir 'BackupTool'
+$tool = 'D:\DlutUltimate-BackupTool'
 $root = 'D:\DlutUltimate-Backups'
 $user = [Security.Principal.WindowsIdentity]::GetCurrent()
 function New-FrisbeeFolder([string]$Path) {
@@ -23,6 +23,11 @@ if (!(Test-Path "$homeDir\archive-key.dpapi")) {
     ConvertTo-SecureString $key -AsPlainText -Force | ConvertFrom-SecureString | Set-Content "$homeDir\archive-key.dpapi" -Encoding Ascii
     [IO.File]::WriteAllText("$homeDir\Recovery\frisbee-key.txt", $key)
     $key = $null
+}
+# The non-elevated Task Scheduler process cannot access this PC's EFS profile folder.
+# Copy only DPAPI-wrapped credentials to the account-restricted tool folder.
+foreach ($name in 'archive-key.dpapi','api_key.dpapi') {
+    [IO.File]::WriteAllBytes("$tool\$name", [IO.File]::ReadAllBytes("$homeDir\$name"))
 }
 foreach ($name in 'public.mjs','vault.mjs','local.mjs','local.ps1','package.json','package-lock.json') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $tool

@@ -56,3 +56,27 @@ test("private backups reject modified bytes, wrong keys and switched files", asy
   bytes[bytes.length - 1] ^= 1;
   assert.throws(() => open(key, bytes, "example"));
 });
+
+test("private snapshots restore pending records locally and exclude login sessions", async t => {
+  const { backupPrivate, restore } = await import("../scripts/backup/vault.mjs");
+  const root = await mkdtemp(join(tmpdir(), "vault-test-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const key = randomBytes(32);
+  const dir = join(root, "private");
+  const member = { kind: "members", id: "one", body: { status: "pending", realName: "private-name" } };
+  const query = {
+    from() { return this; }, select() { return this; }, order() { return this; },
+    eq(_, kind) { this.kind = kind; return this; },
+    range() { return { data: [member, { kind: "admin_sessions" }].filter(row => row.kind === this.kind) }; },
+  };
+  const client = { rdb: () => query, storage: { from() {} } };
+  await backupPrivate(dir, key, client);
+  await backupPrivate(dir, key, client);
+  const names = (await readdir(dir)).filter(file => file.endsWith(".aes"));
+  assert.equal(names.length, 1);
+  assert.equal((await readFile(join(dir, names[0]))).includes("private-name"), false);
+  const output = join(root, "restored");
+  await restore(dir, key, output);
+  assert.deepEqual(JSON.parse(await readFile(join(output, "records.json"))).rows, [member]);
+  await assert.rejects(restore(dir, key, output), /EEXIST/);
+});
