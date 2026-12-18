@@ -6,7 +6,7 @@
 
 线上接口为 CloudBase HTTP 云函数 `frisbee-api`，使用 PostgreSQL 和私有存储桶。工作流会检查云函数包，配置部署环境密钥后还会自动更新有改动的函数代码。见 [后端部署](docs/FRISBEE_POSTGRES.md) 和 [项目状态](PROJECT_STATUS.md)。
 
-已审核的名册与图库定时同步到 `public-data` 分支。参见[静态展示、电脑备份与恢复](docs/BACKUP.md)。
+已审核的名册与图库每周日 22:00（北京时间）同步到 `public-data` 分支。重要活动后可从审核后台手动同步。参见[静态展示、电脑备份与恢复](docs/BACKUP.md)。
 
 ## 本地运行
 

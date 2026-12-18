@@ -37,10 +37,9 @@ npm.cmd ci --prefix $tool --ignore-scripts --no-audit --no-fund
 if ($LASTEXITCODE) { throw 'Backup dependency installation failed' }
 $exe = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
 $action = New-ScheduledTaskAction -Execute $exe -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File ""$tool\local.ps1"""
-$repeat = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(30) -RepetitionInterval (New-TimeSpan -Minutes 30)
-$login = New-ScheduledTaskTrigger -AtLogOn -User $user.Name
+$weekly = New-ScheduledTaskTrigger -Weekly -WeeksInterval 1 -DaysOfWeek Sunday -At '22:30'
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 25)
 $principal = New-ScheduledTaskPrincipal -UserId $user.Name -LogonType Interactive -RunLevel Limited
 $task = 'DlutUltimate-Backup'
-Register-ScheduledTask -TaskName $task -Action $action -Principal $principal -Trigger @($repeat,$login) -Settings $settings -Force | Out-Null
+Register-ScheduledTask -TaskName $task -Action $action -Principal $principal -Trigger $weekly -Settings $settings -Force | Out-Null
 Start-ScheduledTask -TaskName $task

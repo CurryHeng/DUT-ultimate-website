@@ -2,11 +2,11 @@
 
 ## 日常审核
 
-通过审核后，官网优先显示 CloudBase 的最新记录。GitHub Actions 在每小时第 17、47 分钟读取匿名公开接口，更新 `public-data` 分支的 `archive/snapshot.json` 和 `archive/media`，有变化才重新部署。会检查上次发布的版本，未成功发布的副本会再次部署。推送 `main` 时直接使用分支中已有的副本。
+通过审核后，官网优先显示 CloudBase 的最新记录。GitHub Actions 计划在每周日 22:00（北京时间）读取匿名公开接口，更新 `public-data` 分支的 `archive/snapshot.json` 和 `archive/media`。定时检查发现新版本或上次发布未完成时会重新部署。推送 `main` 时直接使用分支中已有的副本。
 
 - 成员公开字段包括昵称、入学和入社年份、分组、入队年份及头像。图库包括照片、说明、日期及署名。图片转为 WebP 并去掉原始元数据。请审核照片画面和文字中是否有不宜公开的信息。
 - GitHub 不接收本地私有备份、临时下载地址、管理员会话或恢复密钥。撤下记录后，下一次成功同步会更新当前版本。曾发布的内容可能保留在 Git 历史和他人下载的副本中。
-- 后台显示的是上次内容发生变化的时间。需要立即更新时，点击后台的 GitHub 链接，选择 **Run workflow** 和 `main`。检查 [运行记录](https://github.com/CurryHeng/dlut-ultimate-website/actions/workflows/deploy.yml) 中的 sync、build 和 pages。
+- 重要活动结束或紧急撤下资料后，点击审核后台的 GitHub 链接，选择 **Run workflow** 和 `main`。检查 [运行记录](https://github.com/CurryHeng/dlut-ultimate-website/actions/workflows/deploy.yml) 中的 sync、build 和 pages。后台显示的是上次内容发生变化的时间。GitHub 同步只更新公开副本，如需立即保存私有记录和原图，请另行触发电脑备份。手动执行不影响每周计划。
 - [GitHub 定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)可能延迟。公开仓库连续 60 天没有活动时可能自动停用，届时到 Actions 重新启用工作流。
 
 ## 停用 CloudBase 前
@@ -20,7 +20,7 @@
 
 在已配置本机 CloudBase 凭据的电脑上，审核脚本后运行 `./scripts/backup/install.ps1` 可安装或升级。依赖 Node.js 22.21 或 24、npm 和 Windows PowerShell。云端凭据保存在当前账户的 `%LOCALAPPDATA%\DlutUltimate\api_key.dpapi`，更新凭据后重新安装。安装程序会复制受 Windows DPAPI 保护的凭据到仅当前用户和 SYSTEM 可读的 `D:\DlutUltimate-BackupTool`。计划任务从该目录运行，与 Git 工作区分离。
 
-登录时和每 30 分钟执行，关机、未登录或离线时无法拉取新数据。在 PowerShell 中查看结果或手动触发。
+每周日 22:30（电脑本地时间）执行。关机、未登录或离线时无法拉取新数据。任务允许在错过计划时间后补跑，请检查最近一次结果。重要活动后可在 Windows 任务计划程序中选中 `DlutUltimate-Backup` 并点击“运行”，也可以在 PowerShell 中查看结果或手动触发。
 
 ```powershell
 Get-ScheduledTaskInfo DlutUltimate-Backup
