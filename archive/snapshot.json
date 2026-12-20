@@ -1,6 +1,55 @@
 {
-  "updatedAt": "2026-12-18T02:35:09.249Z",
-  "members": [],
+  "updatedAt": "2026-12-20T18:14:27.381Z",
+  "members": [
+    {
+      "displayName": "兑兑",
+      "enrollmentYear": "2024",
+      "joinYear": "2026",
+      "rosterGroup": "club-members",
+      "teamJoinYear": "",
+      "photo": "./archive/media/f00f2e3885f623c50ae7ce63f2aae38d814c338984286151066ba38d37be50a6.webp"
+    },
+    {
+      "displayName": "薯片",
+      "enrollmentYear": "2026",
+      "joinYear": "2026",
+      "rosterGroup": "club-members",
+      "teamJoinYear": "",
+      "photo": "./archive/media/811d2990badc3672eb7b5b369fd79a31afdc4ed757c6f8cb79bd04f29b40f328.webp"
+    },
+    {
+      "displayName": "wenb",
+      "enrollmentYear": "2025",
+      "joinYear": "2025",
+      "rosterGroup": "club-members",
+      "teamJoinYear": "",
+      "photo": "./archive/media/d92aa2a15a98c9bbd604ed42bdc1ed95b4b27d9283f210aea13af2682cd29fda.webp"
+    },
+    {
+      "displayName": "叶子",
+      "enrollmentYear": "2024",
+      "joinYear": "2024",
+      "rosterGroup": "club-members",
+      "teamJoinYear": "",
+      "photo": "./archive/media/b7e3fc8aeae6aab2b05e48a4ad36c02143273e740de817f055280e7b3cff72b0.webp"
+    },
+    {
+      "displayName": "two fly",
+      "enrollmentYear": "2025",
+      "joinYear": "2025",
+      "rosterGroup": "club-members",
+      "teamJoinYear": "",
+      "photo": "./archive/media/3a637919e8878845f7ba18b0935328f929fadc0536ad1811714fadb1fa6a37e9.webp"
+    },
+    {
+      "displayName": "Heng",
+      "enrollmentYear": "2025",
+      "joinYear": "2026",
+      "rosterGroup": "black-ants",
+      "teamJoinYear": "2026",
+      "photo": "./archive/media/c9741b41942d0d9a2eedf3ae2030f25febc53007640aa9cc4d64ba3d1aa2f5e7.webp"
+    }
+  ],
   "photos": [
     {
       "caption": "2026年校新生赛",
